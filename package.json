@@ -7,7 +7,10 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:pos": "prisma db execute --file prisma/pos.sql",
+    "pos:vendedor": "tsx scripts/createSeller.ts",
+    "test:pos": "tsx --test tests/pos.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.8.0",
@@ -22,7 +25,8 @@
     "prisma": "^7.8.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "uuid": "^14.0.1"
+    "uuid": "^14.0.1",
+    "write-excel-file": "^4.1.21"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

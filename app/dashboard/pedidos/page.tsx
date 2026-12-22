@@ -19,6 +19,7 @@ type OrderModel = {
   id: number;
   customerName: string;
   customerPhone: string | null;
+  paymentMethod: string | null;
   total: unknown;
   status: string | null;
   createdAt: Date;
@@ -151,6 +152,9 @@ export default async function PedidosPage() {
 
                   <td className="px-6 py-4 text-slate-700">
                     {order.customerName}
+                    {order.paymentMethod === "visita" && (
+                      <p className="text-xs font-semibold text-blue-700">Venta en visita</p>
+                    )}
                   </td>
 
                   <td className="px-6 py-4 text-slate-700">

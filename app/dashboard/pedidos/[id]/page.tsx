@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, MessageCircle, Package } from "lucide-react";
 import { prisma } from "@/app/lib/prisma";
+import { getCurrentAdmin } from "@/app/lib/auth";
 import OrderStatusForm from "@/app/components/dashboard/OrderStatusForm";
 
 type Props = {
@@ -56,20 +57,20 @@ function getImageSrc(image: string | null) {
 }
 
 function createWhatsappLink(order: OrderModel) {
-  const phone = order.customerPhone
-    ? `52${order.customerPhone.replace(/\D/g, "")}`
-    : "528712194723";
+  const digits = order.customerPhone?.replace(/\D/g, "") || "528712194723";
+  const phone = digits.length === 10 ? "52" + digits : digits;
 
   const message =
-    `Hola ${order.customerName}, te contactamos sobre tu pedido #${order.id}.%0A%0A` +
-    `Total: $${Number(order.total).toFixed(2)}%0A` +
-    `Dirección: ${order.shippingAddress || "Sin dirección"}%0A%0A` +
+    `Hola ${order.customerName}, te contactamos sobre tu pedido #${order.id}.\n\n` +
+    `Total: $${Number(order.total).toFixed(2)}\n` +
+    `Dirección: ${order.shippingAddress || "Sin dirección"}\n\n` +
     `Estamos revisando tu pedido.`;
 
-  return `https://wa.me/${phone}?text=${message}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
 export default async function PedidoDetallePage({ params }: Props) {
+  if (!(await getCurrentAdmin())) redirect("/admin/login");
   const { id } = await params;
 
   const order = (await prisma.orders.findUnique({
@@ -90,6 +91,10 @@ export default async function PedidoDetallePage({ params }: Props) {
   }
 
   const whatsappLink = createWhatsappLink(order);
+  const visit = order.paymentMethod === "visita" ? await prisma.pos_visit_orders.findUnique({
+    where: { orderId: order.id },
+    select: { notes: true, seller: { select: { name: true } } },
+  }) : null;
 
   return (
     <div className="space-y-8">
@@ -133,8 +138,10 @@ export default async function PedidoDetallePage({ params }: Props) {
 
               <Info
                 label="Método de pago"
-                value={order.paymentMethod || "Sin método"}
+                value={order.paymentMethod === "visita" ? "Por confirmar" : (order.paymentMethod || "Sin método")}
               />
+
+              {visit && <Info label="Vendedor de visita" value={visit.seller.name} />}
 
               <div className="md:col-span-2">
                 <Info
@@ -142,6 +149,11 @@ export default async function PedidoDetallePage({ params }: Props) {
                   value={order.shippingAddress || "Sin dirección"}
                 />
               </div>
+              {visit?.notes && (
+                <div className="whitespace-pre-wrap break-words md:col-span-2">
+                  <Info label="Notas de visita" value={visit.notes} />
+                </div>
+              )}
             </div>
 
             <a
