@@ -27,6 +27,7 @@ export default function AdminLoginPage() {
         body: JSON.stringify({
           email,
           password,
+          destination: new URLSearchParams(window.location.search).get("destino"),
         }),
       });
 
@@ -37,7 +38,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(data.redirectTo === "/ventas" ? "/ventas" : "/dashboard");
       router.refresh();
     } catch {
       setError("Error de conexión con el servidor");
@@ -59,7 +60,7 @@ export default function AdminLoginPage() {
               Panasonic Store
             </h1>
             <p className="mt-2 text-sm text-slate-500">
-              Acceso administrativo del dashboard
+              Acceso a administración y ventas
             </p>
           </div>
 

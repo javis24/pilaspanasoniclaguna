@@ -66,6 +66,7 @@ model orders {
   updatedAt       DateTime              @db.DateTime(0)
   order_items     order_items[]
   users           users?                @relation(fields: [userId], references: [id], map: "orders_ibfk_1")
+  pos_visit_order pos_visit_orders?
 
   @@index([userId], map: "userId")
 }
@@ -104,6 +105,37 @@ model users {
   createdAt DateTime      @db.DateTime(0)
   updatedAt DateTime      @db.DateTime(0)
   orders    orders[]
+  pos_customer pos_customers?
+  pos_visits   pos_visit_orders[]
+}
+
+model pos_customers {
+  id        Int                @id @default(autoincrement())
+  name      String             @db.VarChar(120)
+  phone     String             @unique(map: "pos_customers_phone_uq") @db.VarChar(15)
+  email     String?            @db.VarChar(254)
+  address   String?            @db.Text
+  userId    Int?               @unique(map: "pos_customers_user_uq")
+  createdAt DateTime           @db.DateTime(0)
+  updatedAt DateTime           @db.DateTime(0)
+  user      users?             @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "pos_customers_user_fk")
+  visits    pos_visit_orders[]
+}
+
+model pos_visit_orders {
+  requestId  String        @id @db.Char(36)
+  orderId    Int           @unique(map: "pos_visit_orders_order_uq")
+  customerId Int
+  sellerId   Int
+  notes      String?       @db.Text
+  createdAt  DateTime      @db.DateTime(0)
+  updatedAt  DateTime      @db.DateTime(0)
+  order      orders        @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "pos_visit_orders_order_fk")
+  customer   pos_customers @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "pos_visit_orders_customer_fk")
+  seller     users         @relation(fields: [sellerId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "pos_visit_orders_seller_fk")
+
+  @@index([customerId], map: "pos_visit_orders_customer_idx")
+  @@index([sellerId], map: "pos_visit_orders_seller_idx")
 }
 
 enum users_role {

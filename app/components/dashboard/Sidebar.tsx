@@ -7,6 +7,9 @@ import {
   Package,
   Tags,
   ShoppingCart,
+  ClipboardList,
+  ChartColumn,
+  Users,
   ImageIcon,
   Settings,
 } from "lucide-react";
@@ -16,6 +19,9 @@ const menu = [
   { label: "Productos", href: "/dashboard/productos", icon: Package },
   { label: "Categorías", href: "/dashboard/categorias", icon: Tags },
   { label: "Pedidos", href: "/dashboard/pedidos", icon: ShoppingCart },
+  { label: "Reportes de ventas", href: "/dashboard/reportes", icon: ChartColumn },
+  { label: "Vendedores", href: "/dashboard/vendedores", icon: Users },
+  { label: "Punto de venta", href: "/ventas", icon: ClipboardList },
   { label: "Banners", href: "/dashboard/banners", icon: ImageIcon },
   { label: "Configuración", href: "/dashboard/configuracion", icon: Settings },
 ];

@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 
 type ChatMessage = {
   id: string;
@@ -53,6 +54,7 @@ function createMessageId() {
 }
 
 export default function Chatbot() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [messages, setMessages] =
@@ -164,6 +166,8 @@ export default function Chatbot() {
     setMessage("");
     setError("");
   }
+
+  if (pathname === "/ventas" || pathname.startsWith("/ventas/")) return null;
 
   return (
     <>
