@@ -23,6 +23,31 @@ function sellerSessionVersion(secret: Uint8Array, credentials: SellerCredentials
     .digest("base64url");
 }
 
+// A customer link must never be accepted as an operator session.
+function remisionKey() {
+  return createHmac("sha256", getJwtSecret()).update("pos-remision-v1").digest();
+}
+
+export async function signRemision(orderId: number, sellerId: number) {
+  return new SignJWT({ orderId, sellerId })
+    .setProtectedHeader({ alg: "HS256", typ: "remision+jwt" })
+    .setAudience("remision")
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(remisionKey());
+}
+
+export async function verifyRemision(token: string) {
+  const result = await jwtVerify(token, remisionKey(), {
+    algorithms: ["HS256"], audience: "remision", typ: "remision+jwt", requiredClaims: ["exp"],
+  }).catch(() => null);
+  const orderId = result?.payload.orderId;
+  const sellerId = result?.payload.sellerId;
+  if (typeof orderId !== "number" || !Number.isSafeInteger(orderId) || orderId < 1 ||
+      typeof sellerId !== "number" || !Number.isSafeInteger(sellerId) || sellerId < 1) return null;
+  return { orderId, sellerId };
+}
+
 export async function createOperatorToken(payload: {
   id: number;
   email: string;
