@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Download, Mail, MessageCircle, Printer, Share2 } from "lucide-react";
 
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50";
-type Delivery = { email: string | null; phone: string | null; path: string };
+type Delivery = { email: string | null; phone: string | null; path: string; whatsappText: string };
 
 export default function RemisionActions({ orderId }: { orderId: number }) {
   const endpoint = "/api/ventas/remision/" + orderId;
@@ -50,6 +50,8 @@ export default function RemisionActions({ orderId }: { orderId: number }) {
   const subject = "Nota de remisión #" + orderId + " - Pilas Panasonic Laguna";
   const message = encodeURIComponent("Hola, te comparto la nota de remisión de tu pedido #" + orderId +
     " de Pilas Panasonic Laguna." + (delivery?.path ? "\n\n" + delivery.path : ""));
+  const whatsappMessage = encodeURIComponent((delivery?.whatsappText ?? "") +
+    (delivery?.path ? "\n\nNota de remisión (PDF)\n" + delivery.path : ""));
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Nota de remisión">
@@ -86,7 +88,7 @@ export default function RemisionActions({ orderId }: { orderId: number }) {
             <a className={button} href={`mailto:${encodeURIComponent(delivery.email ?? "").replace("%40", "@")}?subject=${encodeURIComponent(subject)}&body=${message}`}>
               <Mail size={17} aria-hidden="true" />Correo
             </a>
-            <a className={button} href={`https://wa.me/${phone}?text=${message}`} target="_blank" rel="noopener noreferrer">
+            <a className={button} href={`https://wa.me/${phone}?text=${whatsappMessage}`} target="_blank" rel="noopener noreferrer">
               <MessageCircle size={17} aria-hidden="true" />WhatsApp
             </a>
             {file && <button className={button} type="button" onClick={shareFile}>Compartir PDF</button>}
