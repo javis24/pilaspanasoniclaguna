@@ -13,14 +13,16 @@ export async function GET(request: Request, { params }: Context) {
 export async function POST(_request: Request, { params }: Context) {
   const { order, user } = await getMyOrder((await params).id);
   const token = await signRemision(order.id, user.id);
-  const products = order.order_items.map(({ quantity, products }) =>
-    `• ${quantity} × ${products.name.replace(/\s+/g, " ").trim()}`
-  );
+  const products = order.order_items.map(({ quantity, products, price, subtotal }) => [
+    `• ${quantity} × ${products.name.replace(/\s+/g, " ").trim()}`,
+    `  Precio unitario: ${formatMx(Number(price))}`,
+    `  Subtotal: ${formatMx(Number(subtotal))}`,
+  ].join("\n"));
   const whatsappText = [
     `Hola, te comparto el pedido #${order.id} de Pilas Panasonic Laguna.`,
     "",
     "*Productos*",
-    ...products,
+    products.join("\n\n"),
     "",
     `*Total del pedido: ${formatMx(Number(order.total))} MXN*`,
   ].join("\n");
