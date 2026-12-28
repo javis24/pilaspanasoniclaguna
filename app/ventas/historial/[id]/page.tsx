@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatMx } from "@/app/lib/pos-types";
 import { formatSaleDate } from "@/app/lib/sales-report";
 import SalesHeader from "../../SalesHeader";
+import RemisionActions from "../../RemisionActions";
 import { getMyOrder } from "../data";
 import { historyLink, parseHistoryFilters, type HistoryQuery } from "../filters";
 import OrderStates from "../OrderStates";
@@ -37,6 +38,7 @@ export default async function SalesOrderPage({ params, searchParams }: {
           <OrderStates status={order.status} paymentStatus={order.paymentStatus} />
         </header>
 
+        <RemisionActions orderId={order.id} />
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <section className={panel} aria-labelledby="order-products">
             <h2 id="order-products" className="mb-2 text-lg font-bold">Productos</h2>

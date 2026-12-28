@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { v4 as uuid } from "uuid";
 import { formatMx, type PosCustomer, type PosCustomerMatch, type PosProduct, type PosReceipt } from "@/app/lib/pos-types";
 import SalesHeader from "./SalesHeader";
+import RemisionActions from "./RemisionActions";
 
 const field = "min-h-12 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-950 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-2 focus:outline-indigo-600";
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:opacity-45";
@@ -253,6 +254,9 @@ export default function SalesDesk({ sellerName, isAdmin }: { sellerName: string;
               <button type="button" className={primary} onClick={startOrder}>Nuevo pedido</button>
               <Link href={`/ventas/historial/${receipt.id}`} className={secondary}>Ver mi pedido</Link>
               {isAdmin && <Link href={"/dashboard/pedidos/" + receipt.id} className={secondary}>Ver en el panel</Link>}
+            </div>
+            <div className="mt-5">
+              <RemisionActions orderId={receipt.id} />
             </div>
           </section>
         ) : (

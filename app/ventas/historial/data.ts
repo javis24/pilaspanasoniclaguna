@@ -67,18 +67,16 @@ export async function listMyOrders(filters: HistoryFilters, scope: "page" | "exp
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 }
 
-export async function getMyOrder(folio: string) {
-  const user = await requireSalesUser();
-  const orderId = readHistoryId(folio);
-  if (orderId === null) notFound();
-
-  const visit = await prisma.pos_visit_orders.findFirst({
-    where: { orderId, sellerId: user.id },
+export async function findVisitOrder(orderId: number, sellerId: number) {
+  return prisma.pos_visit_orders.findFirst({
+    where: { orderId, sellerId },
     select: {
       notes: true,
       order: {
         select: {
           ...summary,
+          customerPhone: true,
+          customerEmail: true,
           shippingAddress: true,
           order_items: {
             orderBy: { id: "asc" },
@@ -91,6 +89,13 @@ export async function getMyOrder(folio: string) {
       },
     },
   });
+}
+
+export async function getMyOrder(folio: string) {
+  const user = await requireSalesUser();
+  const orderId = readHistoryId(folio);
+  if (orderId === null) notFound();
+  const visit = await findVisitOrder(orderId, user.id);
   if (!visit) notFound();
   return { user, order: visit.order, notes: visit.notes };
 }
